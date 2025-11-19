@@ -1,0 +1,26 @@
+{
+  "name": "qrwc-svelte-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "qrwc-svelte-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "test": "npx tsc && node build/test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache 2.0",
+  "description": "A Model Context Protocol Server for Svelte Projects using Q-SYS QRWC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.22.0",
+    "@q-sys/qrwc": "^0.5.0-beta",
+    "@types/ws": "^8.18.1",
+    "ws": "^8.18.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}
