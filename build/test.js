@@ -3,4 +3,4 @@ const coreConnection = {
     ip: "172.18.1.82",
 };
 const components = await listComponents(coreConnection);
-console.log(components.data ?? "No data");
+console.error(JSON.stringify(components, null, 2) ?? "No data");

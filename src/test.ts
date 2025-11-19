@@ -7,4 +7,4 @@ const coreConnection: CoreConnection = {
 
 const components = await listComponents(coreConnection);
 
-console.log(components.data ?? "No data");
+console.error(JSON.stringify(components, null, 2) ?? "No data");

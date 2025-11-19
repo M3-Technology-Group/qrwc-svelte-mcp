@@ -1,10 +1,45 @@
 import { makeRequest } from "./qrwc-common.js";
+import { coreConnection } from "../index.js";
+import { z } from "zod";
+export function registerListComponentsTool(server) {
+    server.registerTool("get_components", {
+        title: "Get Components",
+        description: "Get a list of components that are currently available on a q-sys core.",
+        inputSchema: {},
+        outputSchema: z.object({
+            success: z.boolean(),
+            error: z.string().optional(),
+            data: z.array(z.object({
+                name: z.string(),
+                controlCount: z.number(),
+            })),
+        }),
+    }, async () => {
+        const res = await listComponents(coreConnection);
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: res.textData ?? "No data",
+                },
+            ],
+            structuredContent: {
+                success: res.success,
+                error: res.error,
+                data: res.data,
+            },
+        };
+    });
+}
 export async function listComponents(coreConnection) {
     return await makeRequest((qrwc) => {
-        return formatComponents(qrwc.components);
+        return {
+            textData: formatComponents(qrwc.components),
+            data: formatStructuredComponents(qrwc.components),
+        };
     }, coreConnection);
 }
-export function formatComponents(components) {
+function formatComponents(components) {
     let outString = "Here is a list of components that are currently available on the core:";
     for (const [name, component] of Object.entries(components)) {
         if (component) {
@@ -13,9 +48,17 @@ export function formatComponents(components) {
             outString += `\n   - Control Count: ${Object.keys(component.controls).length}`;
         }
     }
-    outString += "\n";
-    outString += "\nUse the **Name** as the argument for the `useComponent` function in qrwc-svelte.";
-    outString += "\nUse the `listControls` tool to list the controls for a component with the component name as the argument.";
-    outString += "\n**NEVER** use a component name that is not in the list.";
     return outString;
+}
+function formatStructuredComponents(components) {
+    const response = [];
+    for (const [name, component] of Object.entries(components)) {
+        if (component) {
+            response.push({
+                name,
+                controlCount: Object.keys(component.controls).length,
+            });
+        }
+    }
+    return response;
 }

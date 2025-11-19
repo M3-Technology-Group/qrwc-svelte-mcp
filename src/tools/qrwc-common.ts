@@ -14,19 +14,24 @@ export async function getQrwcInstance(
     return { qrwc: await Qrwc.createQrwc({ socket }), socket: socket };
 }
 
-export async function makeRequest(
-    handler: (qrwc: Awaited<ReturnType<typeof Qrwc.createQrwc>>) => string,
+export async function makeRequest<T>(
+    handler: (qrwc: Awaited<ReturnType<typeof Qrwc.createQrwc>>) => { textData: string; data?: T },
     coreConnection: CoreConnection
-): Promise<RequestResponse<string>> {
+): Promise<RequestResponse<T>> {
     let qrwc: Awaited<ReturnType<typeof Qrwc.createQrwc>> | undefined;
     let socket: WebSocket | undefined;
-    let response: RequestResponse<string> = { success: false };
+    let response: RequestResponse<T> = { success: false };
 
     try {
         const result = await getQrwcInstance(coreConnection);
         qrwc = result.qrwc;
         socket = result.socket;
-        response = { success: true, data: handler(qrwc) };
+        const handlerResult = handler(qrwc);
+        response = { 
+            success: true, 
+            textData: handlerResult.textData,
+            data: handlerResult.data
+        };
     } catch (error) {
         if (error instanceof Error) {
             let errorMessage = "";
@@ -35,6 +40,7 @@ export async function makeRequest(
                 errorMessage += "\n - There is a design running on the core.";
                 errorMessage += "\n - The Core IP configured in this MCP tool is correct.";
                 errorMessage += "\n - The Core has QRWC Enabled.";
+                errorMessage += "\n - Note: This tool does not support Q-SYS Designer running in emulation mode. Only hardware cores or VCore is supported.";
             } else {
                 errorMessage = `Error: ${error.message}`;
             }
