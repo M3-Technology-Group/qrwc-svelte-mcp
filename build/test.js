@@ -1,6 +1,6 @@
-import { listComponents } from "./tools/list-components.js";
+import { listControls } from "./tools/list-controls.js";
 const coreConnection = {
     ip: "172.18.1.82",
 };
-const components = await listComponents(coreConnection);
-console.error(JSON.stringify(components, null, 2) ?? "No data");
+const controls = await listControls(coreConnection, "testControlss");
+console.error(controls ?? "No data");

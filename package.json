@@ -1,12 +1,16 @@
 {
   "name": "qrwc-svelte-mcp",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "type": "module",
   "bin": {
-    "qrwc-svelte-mcp": "./dist/index.js"
+    "qrwc-svelte-mcp": "./build/index.js"
   },
+  "files": [
+    "build"
+  ],
   "scripts": {
-    "test": "npx tsc && node build/test.js 172.18.1.82"
+    "test": "npx tsc && node build/test.js 172.18.1.82",
+    "inspect": "npx tsc && npx @modelcontextprotocol/inspector node build/index.js 172.18.1.82" 
   },
   "keywords": [],
   "author": "",

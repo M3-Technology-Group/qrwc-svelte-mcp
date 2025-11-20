@@ -1,6 +1,18 @@
+/**
+ * This module provides functionality to list and retrieve components
+ * from a Q-SYS core system. It includes MCP tool registration and
+ * formatting utilities for both human-readable and structured output.
+ */
 import { makeRequest } from "./qrwc-common.js";
 import { coreConnection } from "../index.js";
 import { z } from "zod";
+/**
+ * Registers the "get_components" MCP tool with the server.
+ * This tool allows clients to retrieve a list of all available components
+ * on the connected Q-SYS core.
+ *
+ * @param server - The MCP server instance to register the tool with
+ */
 export function registerListComponentsTool(server) {
     server.registerTool("get_components", {
         title: "Get Components",
@@ -14,8 +26,11 @@ export function registerListComponentsTool(server) {
                 controlCount: z.number(),
             })),
         }),
-    }, async () => {
+    }, 
+    // Tool handler: fetches components and returns both text and structured formats
+    async () => {
         const res = await listComponents(coreConnection);
+        // Return both human-readable text content and structured JSON data
         return {
             content: [
                 {
@@ -31,6 +46,13 @@ export function registerListComponentsTool(server) {
         };
     });
 }
+/**
+ * Retrieves a list of all components from the Q-SYS core.
+ * Returns both human-readable text and structured data formats.
+ *
+ * @param coreConnection - The connection to the Q-SYS core
+ * @returns A promise resolving to a RequestResponse containing component data
+ */
 export async function listComponents(coreConnection) {
     return await makeRequest((qrwc) => {
         return {
@@ -39,8 +61,16 @@ export async function listComponents(coreConnection) {
         };
     }, coreConnection);
 }
+/**
+ * Formats component data into a human-readable markdown string.
+ * Creates a formatted list with component names and control counts.
+ *
+ * @param components - A record of component names to Component objects
+ * @returns A formatted markdown string describing all components
+ */
 function formatComponents(components) {
     let outString = "Here is a list of components that are currently available on the core:";
+    // Iterate through all components and format each one - we are using markdown formatting for the text output.
     for (const [name, component] of Object.entries(components)) {
         if (component) {
             outString += `\n### **${name}**`;
@@ -50,8 +80,16 @@ function formatComponents(components) {
     }
     return outString;
 }
+/**
+ * Formats component data into a structured array format.
+ * This is used for programmatic access to component information.
+ *
+ * @param components - A record of component names to Component objects
+ * @returns An array of component information objects with name and control count
+ */
 function formatStructuredComponents(components) {
     const response = [];
+    // Build structured response array, filtering out undefined components
     for (const [name, component] of Object.entries(components)) {
         if (component) {
             response.push({
